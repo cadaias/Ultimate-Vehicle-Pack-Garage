@@ -1,0 +1,14 @@
+/out/
+/private/
+/GarageTequila/TrainerChecks.inc
+*.key
+*.pfx
+*.dll
+*.exe
+*.vmod
+*.log
+*.obj
+*.zip
+*.pdb
+*.rpf
+.vs/

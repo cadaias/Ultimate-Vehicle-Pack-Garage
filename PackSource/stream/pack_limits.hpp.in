@@ -1,0 +1,11 @@
+#pragma once
+#include <cstddef>
+
+namespace ucp::limits {
+inline constexpr std::size_t max_resources = @maxResources@;
+inline constexpr std::size_t max_bindings = @maxBindings@;
+inline constexpr std::size_t max_plan_bytes = @maxPlanBytes@;
+inline constexpr std::size_t max_filename_bytes = @maxFilenameBytes@;
+static_assert(max_resources < 0xffff);
+static_assert(max_plan_bytes < 0xffffffffu);
+}

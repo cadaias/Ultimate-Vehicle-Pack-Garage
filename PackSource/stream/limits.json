@@ -1,0 +1,6 @@
+{
+  "maxResources": 4096,
+  "maxBindings": 4096,
+  "maxPlanBytes": 1048576,
+  "maxFilenameBytes": 96
+}
