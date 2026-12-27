@@ -33,9 +33,19 @@ public partial class Garage {
  Check(System.Text.RegularExpressions.Regex.IsMatch(ident,@"\A[a-zA-Z0-9_-]{1,100}\z")&&((Dictionary<string,object>)orig["game"])["sha256"].ToString()==GameHash,"Wrong session or build.");
  const string syncPath="vicemods/plugins/vicemods/ultimate-vehicle-pack/UltimateVehiclePackClassic.dll";
  byte[] sync;
+#if PORTABLE_GARAGE
+ // Use the verified plugin installed by the collection, never bundle game-derived tables.
+ string existing=Safe(root,syncPath);
+ string upstream=Safe(root,"vicemods/plugins/vicemods/ultimate-vehicle-pack/UltimateVehiclePack.dll");
+ sync=File.ReadAllBytes(File.Exists(existing)?existing:upstream);
+ string digest=Hash(sync);
+ Check(digest=="f1a009f69e286f4e9e85e892e2f7236abfaba20279f3c9f75a82c1eae4a54a17" ||
+       digest=="50d930621b0acc60c1581fb4c250b6d9f53e2e9aa991cdfb3c317981f9bebf4e","Unexpected local pack plugin.");
+#else
  using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("ClassicPack.dll"))
  using(var buf=new MemoryStream()){stream.CopyTo(buf);sync=buf.ToArray();}
  Check(Hash(sync)=="50d930621b0acc60c1581fb4c250b6d9f53e2e9aa991cdfb3c317981f9bebf4e","Classic vehicle plugin damaged.");
+#endif
  var plugins=new List<object>();
  string[] hashes={"d8c98a257d59750c9964622ee9fda558fed8d81fa53217cd81af9b9c6bdfb817","7bf77e32dbdedc7649dcd51a1ca6163fc6c326e161c20cbfceeaf1951661a5ea","f1a009f69e286f4e9e85e892e2f7236abfaba20279f3c9f75a82c1eae4a54a17"};
  for(int i=0;i<hashes.Length;i++){

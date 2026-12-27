@@ -1,4 +1,4 @@
-param([string]$Dependencies="$PSScriptRoot/private",[switch]$TestsOnly,[string]$Collection)
+param([string]$Dependencies="$PSScriptRoot/private",[switch]$TestsOnly,[string]$Collection,[switch]$Portable)
 $ErrorActionPreference="Stop"
 Set-Location $PSScriptRoot
 function Get-BuildDigest([string]$File){
@@ -16,7 +16,9 @@ if($LASTEXITCODE){throw 'Test compilation failed'}
 if($LASTEXITCODE){throw 'Fixture suite failed'}
 if($TestsOnly){return}
 $deps=(Resolve-Path $Dependencies).Path
-foreach($f in 'sdk/include/vm6/loader_api.h','pins/identity_data_pin.hpp'){
+if(!(Test-Path "$deps/sdk/include/vm6/loader_api.h")){throw 'Missing VM6 SDK'}
+if(!$Portable){
+foreach($f in 'pins/identity_data_pin.hpp'){
  if(!(Test-Path "$deps/$f")){throw "Missing dependency $f"}
 }
 cmake -S PackSource -B "$out/pack" -G 'Visual Studio 17 2022' -A x64 "-DPINS=$deps/pins" "-DSDK=$deps/sdk/include"
@@ -24,6 +26,7 @@ if($LASTEXITCODE){throw 'Configure failed'}
 cmake --build "$out/pack" --config Release --target UltimateVehiclePack
 if($LASTEXITCODE){throw 'Pack build failed'}
 $pack="$out/pack/Release/UltimateVehiclePack.dll"
+}
 $bridge="$out/UltimateVehiclesTequila.dll"
 Push-Location $out
 try{
@@ -39,7 +42,10 @@ try{
  if($LASTEXITCODE){throw 'Bridge compilation failed'}
 }finally{Pop-Location}
 $src=[IO.File]::ReadAllText("$PWD/GarageTequila/Tequila.cs")
-foreach($item in @{sync=$pack;dll=$bridge}.GetEnumerator()){
+$pins=@{dll=$bridge}
+$resources=@('/define:PORTABLE_GARAGE')
+if(!$Portable){$pins.sync=$pack;$resources=@("/resource:$pack,ClassicPack.dll")}
+foreach($item in $pins.GetEnumerator()){
  $hash=Get-BuildDigest $item.Value
  $pattern='Hash\('+$item.Key+'\)=="[0-9a-f]{64}"'
  if([regex]::Matches($src,$pattern).Count -ne 1){throw 'Missing resource pin'}
@@ -48,7 +54,7 @@ foreach($item in @{sync=$pack;dll=$bridge}.GetEnumerator()){
 [IO.File]::WriteAllText("$out\Tequila.cs",$src)
 $cs=@($cs|Where-Object {$_ -notlike '*\Tequila.cs'})+"$out\Tequila.cs"
 $exe="$out/GarageStudio.exe"
-& "$fx/csc.exe" @refs /target:winexe /optimize+ "/out:$exe" @cs "/resource:$pack,ClassicPack.dll" "/resource:$bridge,UltimateVehiclesTequila.dll" /resource:GarageTequila\hero.png,hero.png
+& "$fx/csc.exe" @refs /target:winexe /optimize+ "/out:$exe" @cs @resources "/resource:$bridge,UltimateVehiclesTequila.dll" /resource:GarageTequila\hero.png,hero.png
 if($LASTEXITCODE){throw 'Garage build failed'}
 if($Collection){
  $cfg=[IO.File]::ReadAllBytes((Resolve-Path $Collection).Path)
