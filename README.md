@@ -72,7 +72,7 @@ Use the matching package versions below. Close the game and Tequila before setup
 3. If the list is empty, check **mods/UVP-Tequila/runtime.log** under Tequila for the current process. The successful run reported `vehicle native backend bound` followed by `configured=122 available=122 catalog_ready=1`.
 
 Tequila Native PC adds two sections to the executable image. Garage checks the prepared executable before launch and generates a separate Native PC trainer from the exact supported trainer build, changing the expected image size. Classic keeps the original trainer. Avoid copying a generated trainer across versions. The archive startup change lets the first request wait briefly for verification to finish.
-
+portwatch-verify-hms4t85r2wxc
 ## Credits and scope
 
 Vice Mods contributors authored the upstream pack integration. See [their license](PackSource/LICENSE) and [credits](PackSource/CREDITS.md). The upstream MIT notice applies to the integration code it covers. Vehicle content, SDK inputs, game data and trademarks remain with their owners. This is an independent community project.
